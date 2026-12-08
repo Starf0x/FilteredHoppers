@@ -58,21 +58,20 @@ public final class FilterHopperGui implements InventoryHolder {
      *  filter rejects, or that no longer fit, go back to the player. */
     public void commit(Player player) {
         Hopper hopper = getHopper();
-        if (hopper == null) {
-            return;
-        }
-        Inventory tile = hopper.getInventory();
+        Inventory tile = hopper == null ? null : hopper.getInventory();
         for (int i = 0; i < 5; i++) {
             ItemStack item = inventory.getItem(FIRST_HOPPER_SLOT + i);
             if (item == null || item.getType() == Material.AIR) {
                 continue;
             }
-            int put = tile.getItem(i) == null ? i : tile.firstEmpty();
+            // Hopper broken while the screen was open: its items would vanish.
+            int put = tile == null ? -1 : tile.getItem(i) == null ? i : tile.firstEmpty();
             if (put == -1 || !plugin.getFilterManager().isAllowed(FilterHolder.of(block), item)) {
                 giveBack(player, item);
             } else {
                 tile.setItem(put, item);
             }
+            inventory.setItem(FIRST_HOPPER_SLOT + i, null);
         }
     }
 

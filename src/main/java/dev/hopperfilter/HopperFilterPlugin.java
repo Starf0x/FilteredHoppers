@@ -2,6 +2,7 @@ package dev.hopperfilter;
 
 import dev.hopperfilter.command.HopperFilterCommand;
 import dev.hopperfilter.listener.HopperFilterListener;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.logging.Level;
@@ -32,6 +33,14 @@ public class HopperFilterPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        // Close open menus while the listener still runs: on shutdown or
+        // reload the hopper screen would otherwise lose the hopper's items.
+        for (Player player : getServer().getOnlinePlayers()) {
+            Object holder = player.getOpenInventory().getTopInventory().getHolder(false);
+            if (holder instanceof FilterGui || holder instanceof FilterHopperGui) {
+                player.closeInventory();
+            }
+        }
         if (filterVisual != null) {
             filterVisual.stop();
         }

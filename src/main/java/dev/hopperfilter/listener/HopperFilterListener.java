@@ -74,12 +74,11 @@ public final class HopperFilterListener implements Listener {
         Player player = event.getPlayer();
         if (!player.isSneaking()) {
             // Normal open: active filter hoppers get the red-framed screen.
+            // Whatever is in hand: vanilla would open the plain hopper screen
+            // (also with a block in hand), where blocked items could be put in.
             if (manager.isFilterHopper(block)) {
-                ItemStack held = event.getItem();
-                if (held == null || held.getType() == Material.AIR || !held.getType().isBlock()) {
-                    event.setCancelled(true);
-                    player.openInventory(new FilterHopperGui(plugin, block).getInventory());
-                }
+                event.setCancelled(true);
+                player.openInventory(new FilterHopperGui(plugin, block).getInventory());
             }
             return;
         }
